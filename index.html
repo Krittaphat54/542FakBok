@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FakBok 542.73</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom right, #e3f2fd, #90caf9);
+      color: #0d47a1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-top: 30px;
+      font-size: 2em;
+    }
+
+    .form-box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      max-width: 500px;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #90caf9;
+      resize: vertical;
+      font-size: 1em;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      background-color: #42a5f5;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1em;
+    }
+
+    .message-list {
+      margin-top: 40px;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    .message {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 12px;
+      font-size: 1em;
+      color: #1a237e;
+    }
+
+    .timestamp {
+      font-size: 0.8em;
+      color: #607d8b;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>FakBok 542.73 💬</h1>
+  <p>ฝากข้อความลับของคุณไว้ที่นี่ โดยไม่เปิดเผยตัวตน</p>
+
+  <div class="form-box">
+    <label for="message">พิมพ์ความในใจของคุณ:</label>
+    <textarea id="message" placeholder="ข้อความของคุณจะถูกเก็บไว้ 7 วัน..."></textarea>
+    <button onclick="submitMessage()">ส่งข้อความ</button>
+  </div>
+
+  <div class="message-list" id="messageList">
+    <h2>ข้อความจากคนอื่น 🕊️</h2>
+    <!-- ข้อความจะถูกแสดงที่นี่ -->
+  </div>
+
+  <script>
+    // จำลองการเก็บข้อความไว้ใน localStorage (แทน backend)
+    const STORAGE_KEY = 'fakbok_messages';
+
+    function loadMessages() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const messages = raw ? JSON.parse(raw) : [];
+
+      const now = Date.now();
+      const validMessages = messages.filter(msg => now - msg.timestamp < 7 * 24 * 60 * 60 * 1000);
+
+      document.getElementById('messageList').innerHTML = '<h2>ข้อความจากคนอื่น 🕊️</h2>' +
+        validMessages.map(msg => `
+          <div class="message">
+            ${msg.text}
+            <div class="timestamp">ฝากเมื่อ ${new Date(msg.timestamp).toLocaleString('th-TH')}</div>
+          </div>
+        `).join('');
+    }
+
+    function submitMessage() {
+      const text = document.getElementById('message').value.trim();
+      if (!text) {
+        alert('กรุณาพิมพ์ข้อความก่อนส่ง');
+        return;
+      }
+
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const messages = raw ? JSON.parse(raw) : [];
+
+      messages.push({ text, timestamp: Date.now() });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+
+      document.getElementById('message').value = '';
+      loadMessages();
+    }
+
+    window.onload = loadMessages;
+  </script>
+</body>
+</html>
